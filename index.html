@@ -2127,11 +2127,13 @@
         if (!response.ok) throw new Error(`App Store reviews returned ${response.status}`);
         const data = await response.json();
         const entries = Array.isArray(data.feed?.entry) ? data.feed.entry : data.feed?.entry ? [data.feed.entry] : [];
-        const reviews = entries.map(normalizeReview).filter(review => review.content);
+        // The site features 4 and 5 star reviews only. The rating beside them and the
+        // "See all reviews" link still cover every review on the App Store.
+        const reviews = entries.map(normalizeReview).filter(review => review.content && review.rating >= 4);
         if (!reviews.length) return;
         reviewState.reviews = reviews;
         reviewState.page = 0;
-        reviewState.source = 'Live public US App Store reviews';
+        reviewState.source = 'Recent 4 and 5 star US App Store reviews';
         renderReviews();
       } catch (_) {
         reviewState.source = 'Snapshot of public US App Store reviews';
